@@ -31,15 +31,15 @@
 
 ### UWP 离线侧载版
 
-1. 下载 `release/DouyinAssistant_2.3.11.0_x64.msix` 和 `release/DouyinAssistantTest.cer`
+1. 到 [Releases 发行版页面](../../releases) 下载 `DouyinAssistant_2.3.11.0_x64.msix` 和证书 `DouyinAssistantTest.cer`（证书只随 Release 附件发布，仓库内不存放）
 2. 双击 `DouyinAssistantTest.cer` → 安装证书 → 选择"本地计算机" → 将证书放入 **"受信任的人"** 存储
 3. 双击 msix 文件安装（需要 Windows 10 17763 及以上、x64 系统）
 
 ### v1 PowerShell 版（绿色单文件）
 
-1. 下载 `release/dy_capture_1.4.5.exe`
+1. 到 [Releases 发行版页面](../../releases) 下载 `dy_capture_1.4.5.exe`
 2. 直接双击运行，配置文件会生成在同目录
-3. 如需 msix 封装版，下载 `release/DouyinChatCapture_1.4.5.0_x86_signed.msix` 并安装对应的 `DouyinChatCapture_test_sign_cert.cer`
+3. 如需 msix 封装版，下载 `DouyinChatCapture_1.4.5.0_x86_signed.msix` 并安装 Release 附件中的对应证书
 
 ## 目录结构
 
@@ -50,7 +50,7 @@
 │   ├── build_app.py   #   一键构建脚本
 │   └── sign_msix.py   #   侧载包签名脚本
 ├── v1-capture/        # v1 历史版源码（1.4.5，PowerShell）
-├── release/           # 可安装产物（msix / exe / 证书）
+├── release/           # 可安装产物（msix / exe，证书见 Releases 页附件）
 └── tools/             # SDK 安装脚本
 ```
 
