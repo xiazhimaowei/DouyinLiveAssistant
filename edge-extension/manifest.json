@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "抖音直播助手",
+  "version": "2.0.0",
+  "description": "抖音直播间弹幕捕获与自动感谢助手 · Fluent Design",
+  "permissions": [
+    "storage",
+    "sidePanel",
+    "activeTab",
+    "tabs",
+    "scripting",
+    "notifications",
+    "debugger"
+  ],
+  "host_permissions": [
+    "*://live.douyin.com/*",
+    "*://www.douyin.com/*",
+    "*://*.douyin.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "action": {
+    "default_title": "抖音直播助手",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://live.douyin.com/*",
+        "*://www.douyin.com/*"
+      ],
+      "js": ["parser.js", "content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}

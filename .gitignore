@@ -1,0 +1,28 @@
+# ===== 构建产物 =====
+.dotnet/
+uwp/App/bin/
+uwp/App/obj/
+uwp/Agent/bin/
+uwp/Agent/obj/
+uwp/App/AppPackages/
+*.msix
+*.msixbundle
+*.msixupload
+*.appxsym
+*.appxupload
+
+# ===== IDE / 工具缓存 =====
+.vs/
+*.user
+*.suo
+tools/install_sdk.log
+uwp/App/build_detailed.log
+
+# ===== 运行时用户数据 / 日志 =====
+auto_reply_config.json
+*.log
+agent_error.log
+
+# ===== 系统杂项 =====
+Thumbs.db
+Desktop.ini
