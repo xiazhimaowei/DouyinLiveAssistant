@@ -26,3 +26,7 @@ agent_error.log
 # ===== 系统杂项 =====
 Thumbs.db
 Desktop.ini
+
+# ===== 已排除的旧版本 =====
+src/
+edge-extension/
