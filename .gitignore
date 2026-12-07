@@ -11,6 +11,10 @@ uwp/App/AppPackages/
 *.appxsym
 *.appxupload
 
+# ===== release 目录的安装包需要入库 =====
+!release/*.msix
+!release/*.msixupload
+
 # ===== IDE / 工具缓存 =====
 .vs/
 *.user
