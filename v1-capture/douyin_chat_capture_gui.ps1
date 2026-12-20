@@ -1458,11 +1458,29 @@ $captureScript = {
       # 后台监测计数: 每 10 次轮询(约10秒)查一次页面可见性
       $visCnt = 0
       $bgWarned = $false
+      # 关播检测: 每约10秒查一次页面文字, 开播中途关播也能及时发现
+      $roomEnded = $false
+      $endCheckCnt = 0
       # 主播昵称补读: 首屏没读到时, 每 15 轮(约15秒)再试一次, 5 分钟内读到就补上
       $anchorTick = 0
       if (-not $anchorDeadline) { $anchorDeadline = $null }
       while (-not $sync.Stop) {
         try {
+          # 运行时检测直播间是否已关播(开播中途结束): 每约10秒查一次页面文字
+          $endCheckCnt++
+          if ($endCheckCnt -ge 10) {
+            $endCheckCnt = 0
+            try {
+              $pageTxt = "$(Invoke-Eval 'document.body.innerText.slice(0,3000)')"
+              if ($pageTxt -match '直播已?结束|该内容暂时无法|主播暂时离开|找不到该直播|直播已关闭') {
+                $sync.Status = '直播间已结束或不存在'
+                $sync.Queue.Enqueue("[$(ts)] [结束] 检测到直播间已关播, 停止采集")
+                $roomEnded = $true
+                $sync.Stop = $true
+                break
+              }
+            } catch {}
+          }
           if (-not $sync.AnchorName -and $anchorDeadline -and (Get-Date) -lt $anchorDeadline) {
             $anchorTick++
             if (($anchorTick % 15) -eq 0) {
@@ -1613,7 +1631,7 @@ $captureScript = {
         # 1 秒取一次缓冲: 消息本身由页面的 observer 实时收集, 这里只是把缓冲搬过来
         Start-Sleep -Seconds 1
       }
-      $sync.Status = "已停止, 共捕获 $($sync.Total) 条"
+      if (-not $roomEnded) { $sync.Status = "已停止, 共捕获 $($sync.Total) 条" }
     }
     finally {
       if ($ws) { $ws.Dispose() }
