@@ -2659,7 +2659,7 @@ function script:Start-Capture {
   # 记进历史(同一条只更新时间与次数, 备注保留), 下次可从「历史」里直接点回来
   [void](Add-RoomHistory $room)
   # 把当前的整套感谢语配置记成这个直播间的专属配置(下次切回来自动套用)
-  try { Save-RoomCfgSnapshot $room } catch {}
+  try { Save-RoomCfgSnapshot $room | Out-Null } catch {}
   # 上一场的主播昵称不能带过来, 否则会把新直播间备注写成旧主播
   $sync.AnchorName = ''; $sync.AnchorRoom = ''; $script:lastAnchorTag = ''
 
