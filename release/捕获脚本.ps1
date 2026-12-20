@@ -28,7 +28,6 @@ function Write-Log($msg) {
   if ($Log) { Add-Content -Path $Log -Value $line -Encoding UTF8 }
 }
 
-if (-not $Out) { $Out = Join-Path $PSScriptRoot '弹幕记录.txt' }
 $argsList = @('-Room', $Room)
 if ($Out)  { $argsList += @('-Out', $Out) }
 if ($Mins -gt 0) { $argsList += @('-Mins', $Mins) }
@@ -41,17 +40,8 @@ if ($RestartHours -le 0) {
   Write-Log "启动捕获: $Room (时长 $Mins 分钟)"
   $p = Start-Process -FilePath $exe -ArgumentList $argsList -PassThru
   Write-Log "进程 PID=$($p.Id)，等待退出..."
-  $statusFile = Join-Path $PSScriptRoot 'capture_status.txt'
-  while (-not $p.WaitForExit(3000)) {
-    $total='-'; $sent='-'; $st='正在启动...'; $upd='-'
-    if (Test-Path -LiteralPath $statusFile) {
-      try {
-        $parts = (Get-Content -LiteralPath $statusFile -ErrorAction Stop) -split '\|'
-        if ($parts.Count -ge 5) { $total=$parts[0]; $sent=$parts[1]; $st=$parts[3]; $upd=$parts[4] }
-      } catch {}
-    }
-    Write-Log "状态: $st | 捕获: $total 条 | 已发送: $sent 条 | 更新: $upd"
-  }
+  $p.WaitForExit()
+  Write-Log "进程退出，代码: $($p.ExitCode)"
   Write-Log "进程退出，代码: $($p.ExitCode)"
 } else {
   Write-Log "循环守护模式：每 $RestartHours 小时自动重启一次，Ctrl+C 停止"

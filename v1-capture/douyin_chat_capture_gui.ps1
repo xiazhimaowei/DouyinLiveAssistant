@@ -2805,7 +2805,7 @@ $timer.Add_Tick({
     }
   }
   $ctl.CountText.Text = "已捕获: $($sync.Total) 条 | 已发送: $($sync.SentTotal)"
-  # 每 1 秒把真实捕获状态写到文件, 供外部脚本读取(ps2exe -noConsole 下无任何输出)
+  # 每 1 秒把真实捕获状态写到文件, 供外部读取(ps2exe -noConsole 下无任何输出)
   $nowTick = Get-Date
   if (-not $script:lastStatusTick -or ($nowTick - $script:lastStatusTick).TotalSeconds -ge 1) {
     $script:lastStatusTick = $nowTick

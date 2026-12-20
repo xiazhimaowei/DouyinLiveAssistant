@@ -37,4 +37,7 @@ if "!OUT!"=="" set "OUT=弹幕记录.txt"
 
 set "TARGET=%~dp0我的捕获配置.bat"
 echo @echo off > "!TARGET!"
-echo call "%%~dp0捕获状态监控.bat" "!ROOM!" "!OUT!" !MINS! "!FLAGS!" >> "!TARGET!"
+echo cd /d "%%~dp0" >> "!TARGET!"
+echo start "" "%%~dp0dy_capture_1.4.5.exe" -Room "!ROOM!" -Out "%%~dp0!OUT!" -Mins !MINS!!FLAGS! >> "!TARGET!"
+echo echo 已按你的配置启动弹幕捕获器（关掉本窗口不影响捕获）。 >> "!TARGET!"
+echo pause >> "!TARGET!"
