@@ -1134,8 +1134,17 @@ $captureScript = {
       $script:mainCtx = $null
       Invoke-Eval "'ok'" | Out-Null
 
+      # 未开播页面(一直加载中)标题会是房间链接, body 可能出现"该内容暂时无法"等文字,
+      # 此时不能误判为"已结束或不存在"——放行, 交给采集循环的"标题持续20秒"判定未开播
+      $docTitle0 = "$(Invoke-Eval 'document.title')".Trim()
+      $urlTitle0 = $false
+      if ($docTitle0 -and $docTitle0 -notmatch '直播') {
+        if (($docTitle0 -eq $room) -or ($docTitle0 -match '^https?://') -or ($docTitle0 -match '^\d{6,}$')) {
+          $urlTitle0 = $true
+        }
+      }
       $status = Invoke-Eval "document.body.innerText.slice(0,3000)"
-      if ($status -match '直播已?结束|该内容暂时无法|找不到') {
+      if (-not $urlTitle0 -and $status -match '直播已?结束|该内容暂时无法|找不到') {
         $sync.Status = '直播间已结束或不存在'; return
       }
 
@@ -1498,7 +1507,8 @@ $captureScript = {
             $endCheckCnt = 0
             try {
               $pageTxt = "$(Invoke-Eval 'document.body.innerText.slice(0,3000)')"
-              if ($pageTxt -match '直播已?结束|该内容暂时无法|主播暂时离开|找不到该直播|直播已关闭') {
+              # 标题为房间链接(加载中/未开播)时, 不被 body 的结束关键词误判
+              if (-not $titleIsRoom -and $pageTxt -match '直播已?结束|该内容暂时无法|主播暂时离开|找不到该直播|直播已关闭') {
                 $sync.Status = '直播间已结束或不存在'
                 $sync.Queue.Enqueue("[$(ts)] [结束] 检测到直播间已关播, 停止采集")
                 $roomEnded = $true
