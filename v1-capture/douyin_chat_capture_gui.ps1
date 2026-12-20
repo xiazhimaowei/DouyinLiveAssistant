@@ -64,6 +64,8 @@ try {
 if (-not (Test-Path $script:dataDir)) { try { New-Item -ItemType Directory -Path $script:dataDir -Force | Out-Null } catch {} }
 $script:configPath = Join-Path $script:dataDir 'auto_reply_config.json'
 $script:statePath  = Join-Path $script:dataDir 'gui_state.json'
+$script:statusPath = Join-Path $script:dataDir 'capture_status.txt'
+$script:lastStatusTick = $null
 # 首次以只读目录方式运行(MSIX): 把随包分发的默认配置播种到数据目录, 保证第一次打开就有话术
 if (-not $script:portable -and -not (Test-Path $script:configPath)) {
   $seed = Join-Path $script:appDir 'auto_reply_config.json'
@@ -2803,6 +2805,16 @@ $timer.Add_Tick({
     }
   }
   $ctl.CountText.Text = "已捕获: $($sync.Total) 条 | 已发送: $($sync.SentTotal)"
+  # 每 1 秒把真实捕获状态写到文件, 供外部脚本读取(ps2exe -noConsole 下无任何输出)
+  $nowTick = Get-Date
+  if (-not $script:lastStatusTick -or ($nowTick - $script:lastStatusTick).TotalSeconds -ge 1) {
+    $script:lastStatusTick = $nowTick
+    try {
+      $rf = if ($sync.Running) { '1' } else { '0' }
+      $st = "$($sync.Total)|$($sync.SentTotal)|$rf|$($sync.Status)|$($nowTick.ToString('HH:mm:ss'))"
+      [System.IO.File]::WriteAllText($script:statusPath, $st, [System.Text.Encoding]::GetEncoding(936))
+    } catch {}
+  }
   if ($sync.Status) { $ctl.StatusText.Text = $sync.Status }
   if (-not $sync.Running -and $ctl.StartBtn.IsEnabled -eq $false -and $sync.Status -match '已停止|结束|不存在|失败|出错|未找到') {
     $ctl.StartBtn.IsEnabled = $true

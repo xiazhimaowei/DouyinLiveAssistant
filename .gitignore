@@ -24,6 +24,10 @@ uwp/App/build_detailed.log
 
 # ===== 运行时用户数据 / 日志 =====
 auto_reply_config.json
+gui_state.json
+capture_status.txt
+弹幕记录.txt
+test_status.txt
 *.log
 agent_error.log
 
