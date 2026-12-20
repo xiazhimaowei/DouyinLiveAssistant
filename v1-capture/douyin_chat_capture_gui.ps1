@@ -1140,7 +1140,10 @@ $captureScript = {
       $roomNum0 = ''
       if ($room -match '(\d{6,})') { $roomNum0 = $matches[1] }
       $urlTitle0 = $false
-      if ($docTitle0 -and $docTitle0 -notmatch '直播') {
+      if ([string]::IsNullOrWhiteSpace($docTitle0)) {
+        # 空标题(加载中)放行, 不被 body 文字误判为已结束
+        $urlTitle0 = $true
+      } elseif ($docTitle0 -notmatch '直播') {
         if (($roomNum0 -and $docTitle0 -like "*$roomNum0*") -or ($docTitle0 -eq $room) -or ($docTitle0 -match '^https?://') -or ($docTitle0 -match '^\d{6,}$') -or ($docTitle0 -match '(^|\.)live\.douyin\.com/')) {
           $urlTitle0 = $true
         }
@@ -1486,7 +1489,10 @@ $captureScript = {
             $docTitle = "$(Invoke-Eval 'document.title')".Trim()
             $sync.DbgTitle = $docTitle
             $titleIsRoom = $false
-            if ($docTitle -and $docTitle -notmatch '直播') {
+            if ([string]::IsNullOrWhiteSpace($docTitle)) {
+              # 加载中页面 document.title 为空, 视为未开播特征
+              $titleIsRoom = $true
+            } elseif ($docTitle -notmatch '直播') {
               if (($roomNum -and $docTitle -like "*$roomNum*") -or ($docTitle -eq $room) -or ($docTitle -eq $roomNum) -or ($docTitle -match '^https?://') -or ($docTitle -match '^\d{6,}$') -or ($docTitle -match '(^|\.)live\.douyin\.com/')) {
                 $titleIsRoom = $true
               }
