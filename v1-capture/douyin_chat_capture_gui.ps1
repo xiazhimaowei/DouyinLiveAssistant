@@ -1461,14 +1461,37 @@ $captureScript = {
       # 关播检测: 每约10秒查一次页面文字, 开播中途关播也能及时发现
       $roomEnded = $false
       $endCheckCnt = 0
-      # 未开播检测: 长时间停留在"直播加载中"且无弹幕 => 判定未开播
-      $loadingCnt = 0
-      $lastTotalForLoad = 0
+      # 未开播检测: 网页标题持续20秒为房间链接 => 判定未开播
+      $titleRoomSince = $null
+      $roomNum = ''
+      if ($room -match '(\d{6,})') { $roomNum = $matches[1] }
       # 主播昵称补读: 首屏没读到时, 每 15 轮(约15秒)再试一次, 5 分钟内读到就补上
       $anchorTick = 0
       if (-not $anchorDeadline) { $anchorDeadline = $null }
       while (-not $sync.Stop) {
         try {
+          # 未开播检测: 网页标题持续20秒为房间链接(且无弹幕) => 判定未开播
+          try {
+            $docTitle = "$(Invoke-Eval 'document.title')".Trim()
+            $titleIsRoom = $false
+            if ($docTitle -and $docTitle -notmatch '直播') {
+              if (($docTitle -eq $room) -or ($docTitle -eq $roomNum) -or ($docTitle -match '^https?://') -or ($docTitle -match '^\d{6,}$')) {
+                $titleIsRoom = $true
+              }
+            }
+            if ($titleIsRoom -and $sync.Total -eq 0) {
+              if (-not $titleRoomSince) { $titleRoomSince = Get-Date }
+              elseif (((Get-Date) - $titleRoomSince).TotalSeconds -ge 20) {
+                $sync.Status = '直播间未开播'
+                $sync.Queue.Enqueue("[$(ts)] [未开播] 网页标题持续为房间链接超过20秒, 停止采集")
+                $roomEnded = $true
+                $sync.Stop = $true
+                break
+              }
+            } else {
+              $titleRoomSince = $null
+            }
+          } catch {}
           # 运行时检测直播间是否已关播(开播中途结束): 每约10秒查一次页面文字
           $endCheckCnt++
           if ($endCheckCnt -ge 10) {
@@ -1481,24 +1504,6 @@ $captureScript = {
                 $roomEnded = $true
                 $sync.Stop = $true
                 break
-              }
-              # 长时间停留在"直播加载中" => 主播尚未开播
-              if ($pageTxt -match '直播加载中|直播正在加载') {
-                # 只有弹幕数没有增长时才累加; 有弹幕进来说明其实已开播, 立即清零
-                if ($sync.Total -le $lastTotalForLoad) { $loadingCnt++ } else { $loadingCnt = 0 }
-                $lastTotalForLoad = $sync.Total
-                # 每次检测约10秒, 连续6次(约60秒)仍在加载 => 未开播
-                if ($loadingCnt -ge 6) {
-                  $sync.Status = '直播间未开播'
-                  $sync.Queue.Enqueue("[$(ts)] [未开播] 长时间停留在直播加载中, 停止采集")
-                  $roomEnded = $true
-                  $sync.Stop = $true
-                  break
-                }
-              } else {
-                # 页面已不是加载中(正常开播), 清零计数
-                $loadingCnt = 0
-                $lastTotalForLoad = $sync.Total
               }
             } catch {}
           }
