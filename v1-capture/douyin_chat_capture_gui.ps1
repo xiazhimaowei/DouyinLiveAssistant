@@ -1137,9 +1137,11 @@ $captureScript = {
       # 未开播页面(一直加载中)标题会是房间链接, body 可能出现"该内容暂时无法"等文字,
       # 此时不能误判为"已结束或不存在"——放行, 交给采集循环的"标题持续20秒"判定未开播
       $docTitle0 = "$(Invoke-Eval 'document.title')".Trim()
+      $roomNum0 = ''
+      if ($room -match '(\d{6,})') { $roomNum0 = $matches[1] }
       $urlTitle0 = $false
       if ($docTitle0 -and $docTitle0 -notmatch '直播') {
-        if (($docTitle0 -eq $room) -or ($docTitle0 -match '^https?://') -or ($docTitle0 -match '^\d{6,}$')) {
+        if (($roomNum0 -and $docTitle0 -like "*$roomNum0*") -or ($docTitle0 -eq $room) -or ($docTitle0 -match '^https?://') -or ($docTitle0 -match '^\d{6,}$') -or ($docTitle0 -match '(^|\.)live\.douyin\.com/')) {
           $urlTitle0 = $true
         }
       }
@@ -1484,7 +1486,7 @@ $captureScript = {
             $docTitle = "$(Invoke-Eval 'document.title')".Trim()
             $titleIsRoom = $false
             if ($docTitle -and $docTitle -notmatch '直播') {
-              if (($docTitle -eq $room) -or ($docTitle -eq $roomNum) -or ($docTitle -match '^https?://') -or ($docTitle -match '^\d{6,}$')) {
+              if (($roomNum -and $docTitle -like "*$roomNum*") -or ($docTitle -eq $room) -or ($docTitle -eq $roomNum) -or ($docTitle -match '^https?://') -or ($docTitle -match '^\d{6,}$') -or ($docTitle -match '(^|\.)live\.douyin\.com/')) {
                 $titleIsRoom = $true
               }
             }
