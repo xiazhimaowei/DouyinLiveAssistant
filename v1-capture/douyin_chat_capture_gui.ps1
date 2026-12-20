@@ -1484,12 +1484,16 @@ $captureScript = {
           # 未开播检测: 网页标题持续20秒为房间链接(且无弹幕) => 判定未开播
           try {
             $docTitle = "$(Invoke-Eval 'document.title')".Trim()
+            $sync.DbgTitle = $docTitle
             $titleIsRoom = $false
             if ($docTitle -and $docTitle -notmatch '直播') {
               if (($roomNum -and $docTitle -like "*$roomNum*") -or ($docTitle -eq $room) -or ($docTitle -eq $roomNum) -or ($docTitle -match '^https?://') -or ($docTitle -match '^\d{6,}$') -or ($docTitle -match '(^|\.)live\.douyin\.com/')) {
                 $titleIsRoom = $true
               }
             }
+            $sync.DbgIsRoom = $titleIsRoom
+            $sync.DbgTotal = $sync.Total
+            $sync.DbgSec = if ($titleRoomSince) { [int](((Get-Date) - $titleRoomSince).TotalSeconds) } else { -1 }
             if ($titleIsRoom -and $sync.Total -eq 0) {
               if (-not $titleRoomSince) { $titleRoomSince = Get-Date }
               elseif (((Get-Date) - $titleRoomSince).TotalSeconds -ge 20) {
@@ -2867,7 +2871,7 @@ $timer.Add_Tick({
     $script:lastStatusTick = $nowTick
     try {
       $rf = if ($sync.Running) { '1' } else { '0' }
-      $st = "$($sync.Total)|$($sync.SentTotal)|$rf|$($sync.Status)|$($nowTick.ToString('HH:mm:ss'))"
+      $st = "$($sync.Total)|$($sync.SentTotal)|$rf|$($sync.Status)|$($nowTick.ToString('HH:mm:ss'))|DBG title=[$($sync.DbgTitle)] room=$($sync.DbgIsRoom) total=$($sync.DbgTotal) sec=$($sync.DbgSec)"
       [System.IO.File]::WriteAllText($script:statusPath, $st, [System.Text.Encoding]::GetEncoding(936))
     } catch {}
   }
